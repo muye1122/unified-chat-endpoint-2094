@@ -10,16 +10,23 @@ Data sources: only fictional data and synthetic examples are used, and no real p
 
 【详细方案】
 Understanding: The buyer needs one OpenAI-compatible chat entry point that selects the provider from a feature code, validates the caller model against that feature routing, preserves the standard response shape with id, choices, usage, and finish_reason, adds x_gw gateway metadata, and returns one uniform error envelope with status and code mappings.
+
 Plan: Implement request validation and routing in a small Express layer backed by an in-memory data module; provide synthetic adapters for normal, fallback, upstream-failure, timeout, and exhausted-quota paths; add SSE streaming; deliver API tests, browser flow tests, a compact React demo, and documentation that names every integration point.
+
 Data sources: All feature rules, quotas, model identifiers, prompts, and adapter outputs are fictional data and synthetic examples generated locally; no external dataset, private record, or client identifier is used.
+
 Why me: The delivery pairs a strict API contract with executable evidence: every acceptance item is asserted in tests, the demo exercises the same gateway, and the repository is reproducible with a single install, build, and test sequence.
+
 Implementation: No special access to buyer systems, credentials, or upstream providers is required because every dependency is a documented local stub. Path: server.js starts the gateway; mock-server/index.js owns routes, validation, headers, streaming, and error mapping; mock-server/chat.js owns routing, quota, masking, and adapter stubs; src/App.jsx is the demo client; tests/chat.test.js and tests/flow.spec.js carry the assertions.
+
 Acceptance criteria:
 1. Using the openai Python package with base_url pointing to this gateway, a non-streaming call can be completed and choices[0].message.content retrieved (test script)
 2. Each of the 6 error types has a corresponding API test; HTTP status codes and error.code values match the mapping table
 3. A 400 is returned when X-Feature-Code is missing, and the response includes request_id
 4. The x_gw.provider, x_gw.model, and x_gw.attempts fields are all present in the response (API test assertions)
+
 Verification: Step → Evidence: install and build with npm install and npm run build; run API tests in tests/chat.test.js including the Python client call and six error mappings; run browser tests in tests/flow.spec.js on Microsoft Edge; read setup, mapping, and integration notes in README.md and results in 验证记录.md. Repository evidence: https://github.com/muye1122/unified-chat-endpoint-2094
+
 Pricing&scope: Fixed fee 132 USD for the described gateway, tests, demo, and documentation, delivered in 3 weeks with two revision rounds; excluded work is production model onboarding, private deployment, data migration, and unrelated frontend changes.
 
 【结构化报价范围】
